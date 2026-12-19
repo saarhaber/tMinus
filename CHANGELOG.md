@@ -28,6 +28,7 @@ All notable changes to tMinus are recorded here. The format follows
 
 ### Fixed
 
+- Opening tMinus repeatedly reuses the foreground activity, avoiding duplicate screens in the Back stack.
 - Favorite stops and Station board now render in the Android widget picker. An Android test
   checks all four preview layouts and their loading screens using the launcher’s view restrictions.
 - A Red Line board filtered to Ashmont/Braintree includes trains to both terminals.
