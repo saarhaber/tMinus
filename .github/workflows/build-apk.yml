@@ -79,6 +79,13 @@ jobs:
       - name: Assemble release APK
         run: ./gradlew assembleRelease --stacktrace
 
+      - name: Verify Glance widget identities in the optimized build
+        run: |
+          for widget in Trip StationBoard Favorites Alerts; do
+            class="com.saarlabs.tminus.android.widget.MBTA${widget}Widget"
+            grep -Fx "$class -> $class:" app/build/outputs/mapping/release/mapping.txt
+          done
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:

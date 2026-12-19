@@ -31,6 +31,7 @@ All notable changes to tMinus are recorded here. The format follows
 - Opening tMinus repeatedly reuses the foreground activity, avoiding duplicate screens in the Back stack.
 - Favorite stops and Station board now render in the Android widget picker. An Android test
   checks all four preview layouts and their loading screens using the launcher’s view restrictions.
+- Refreshing widgets in optimized builds keeps each widget on its own layout.
 - A Red Line board filtered to Ashmont/Braintree includes trains to both terminals.
 - The trip picker includes subway destinations at stations also served by buses, such as Davis.
 - Changing the route in a train or accessibility alert clears the previous stop. Train alerts
