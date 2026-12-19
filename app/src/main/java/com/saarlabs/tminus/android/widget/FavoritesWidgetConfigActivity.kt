@@ -6,7 +6,7 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
+import com.saarlabs.tminus.ui.TminusEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -31,13 +33,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.saarlabs.tminus.R
 import com.saarlabs.tminus.model.WidgetFavoritesConfig
@@ -55,7 +58,6 @@ public class FavoritesWidgetConfigActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setResult(RESULT_CANCELED)
 
         val appWidgetId =
@@ -70,7 +72,9 @@ public class FavoritesWidgetConfigActivity : ComponentActivity() {
         }
 
         setContent {
-            TminusTheme(darkTheme = rememberUserDarkTheme()) {
+            val darkTheme = rememberUserDarkTheme()
+            TminusEdgeToEdge(darkTheme)
+            TminusTheme(darkTheme = darkTheme) {
                 FavoritesWidgetConfigScreen(
                     appWidgetId = appWidgetId,
                     configStore = configStore,
@@ -102,8 +106,8 @@ private fun FavoritesWidgetConfigScreen(
     val context = LocalContext.current
     val saveErrorMessage = stringResource(R.string.widget_save_error)
     val coroutineScope = rememberCoroutineScope()
-    var count by remember { mutableIntStateOf(5) }
-    var sortBySoonest by remember { mutableStateOf(false) }
+    var count by rememberSaveable { mutableIntStateOf(5) }
+    var sortBySoonest by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -112,7 +116,7 @@ private fun FavoritesWidgetConfigScreen(
                 title = { Text(stringResource(R.string.widget_favorites_configure_title)) },
                 actions = {
                     IconButton(onClick = onCancel) {
-                        Icon(Icons.Filled.Close, contentDescription = null)
+                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.commute_cancel))
                     }
                 },
             )
@@ -123,6 +127,7 @@ private fun FavoritesWidgetConfigScreen(
                 Modifier.padding(padding)
                     .fillMaxSize()
                     .padding(horizontal = 16.dp)
+                    .verticalScroll(rememberScrollState())
                     .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -143,7 +148,7 @@ private fun FavoritesWidgetConfigScreen(
             Row(
                 modifier =
                     Modifier.fillMaxWidth()
-                        .toggleable(value = sortBySoonest, onValueChange = { sortBySoonest = it })
+                        .toggleable(value = sortBySoonest, role = Role.Switch, onValueChange = { sortBySoonest = it })
                         .padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -152,7 +157,7 @@ private fun FavoritesWidgetConfigScreen(
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.weight(1f),
                 )
-                Switch(checked = sortBySoonest, onCheckedChange = { sortBySoonest = it })
+                Switch(checked = sortBySoonest, onCheckedChange = null)
             }
             Button(
                 onClick = {

@@ -11,6 +11,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.saarlabs.tminus.R
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -75,8 +76,9 @@ public fun StopSearchPicker(
 internal fun rememberStopsForRoute(routeId: String): List<Stop>? {
     val context = LocalContext.current
     val graph = remember(context) { AppGraph.from(context) }
-    val stops by
-        produceState<List<Stop>?>(null, routeId) {
+    // Restarting a producer alone leaves the old line’s stops selectable until the fetch returns.
+    return key(routeId) {
+        val stops by produceState<List<Stop>?>(null) {
             val id = routeId.trim()
             if (id.isEmpty()) {
                 value = emptyList()
@@ -88,5 +90,6 @@ internal fun rememberStopsForRoute(routeId: String): List<Stop>? {
                     is ApiResult.Error -> emptyList()
                 }
         }
-    return stops
+        stops
+    }
 }

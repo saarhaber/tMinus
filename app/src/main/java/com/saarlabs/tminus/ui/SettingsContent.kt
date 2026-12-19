@@ -334,16 +334,13 @@ public fun SettingsContent(
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text =
-                        if (formatDirty) {
-                            stringResource(R.string.settings_time_format_hint_unsaved)
-                        } else if (use24Hour) {
-                            stringResource(R.string.settings_time_format_24h) + " — " +
-                                stringResource(R.string.time_picker_summary_24h)
-                        } else {
-                            stringResource(R.string.settings_time_format_12h) + " — " +
-                                stringResource(R.string.time_picker_summary_12h)
+                    text = stringResource(
+                        when {
+                            formatDirty -> R.string.settings_time_format_hint_unsaved
+                            use24Hour -> R.string.time_picker_summary_24h
+                            else -> R.string.time_picker_summary_12h
                         },
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

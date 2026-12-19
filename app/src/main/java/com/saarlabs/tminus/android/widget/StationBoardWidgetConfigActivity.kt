@@ -1,11 +1,13 @@
 package com.saarlabs.tminus.android.widget
 
+import androidx.activity.compose.BackHandler
 import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -146,23 +148,24 @@ private fun StationBoardConfigScreen(
                 .orEmpty()
         }
 
+    val goBack: () -> Unit = {
+        if (selectedStopId != null) {
+            selectedStopId = null
+            selectedRouteId = null
+            selectedDestination = null
+        } else {
+            onCancel()
+        }
+    }
+    BackHandler(onBack = goBack)
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.widget_station_board_configure_title)) },
                 navigationIcon = {
-                    IconButton(
-                        onClick = {
-                            if (selectedStopId != null) {
-                                selectedStopId = null
-                                selectedRouteId = null
-                                selectedDestination = null
-                            } else {
-                                onCancel()
-                            }
-                        },
-                    ) {
+                    IconButton(onClick = goBack) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.commute_back),
@@ -226,7 +229,7 @@ private fun StationBoardConfigScreen(
                     )
                 }
             } else {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
                     Text(
                         text = stop.name,
                         style = MaterialTheme.typography.headlineSmall,
@@ -312,8 +315,8 @@ private fun RouteFilterSection(
             }
             return
         }
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()).padding(top = 8.dp),
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             FilterChip(
@@ -360,8 +363,8 @@ private fun DestinationFilterSection(
             text = stringResource(R.string.widget_station_board_destination_section),
             style = MaterialTheme.typography.titleSmall,
         )
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()).padding(top = 8.dp),
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             FilterChip(

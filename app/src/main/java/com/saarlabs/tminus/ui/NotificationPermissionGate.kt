@@ -46,7 +46,7 @@ import kotlinx.coroutines.withContext
  * context, which is a good way to get permanently denied.
  */
 @Composable
-internal fun NotificationPermissionGate() {
+internal fun NotificationPermissionGate(route: String?) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
 
     val context = LocalContext.current
@@ -58,7 +58,9 @@ internal fun NotificationPermissionGate() {
 
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
-    LaunchedEffect(Unit) {
+    // The first alert may be saved after startup. Check again when its editor returns to the list.
+    LaunchedEffect(route) {
+        if (route == null || rationaleDismissed) return@LaunchedEffect
         hasAlerts =
             withContext(Dispatchers.IO) {
                 CommuteRepository(app).loadProfiles().any { it.enabled } ||

@@ -4,9 +4,14 @@ All notable changes to tMinus are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.4.0] - 2026-12-18
 
 ### Changed
+
+- Home updates its departure countdowns every minute while visible and on return.
+- Service alerts put disruptions ahead of notices. Countdown text adapts to light and dark backgrounds.
+- Station board filters wrap to fit the screen. Widget setup keeps line choices, stop count and
+  sorting across rotation. The system Back button now follows the same steps as the toolbar arrow.
 
 - Home-screen departures show the whole headsign. A destination carrying a parenthetical qualifier
   — "South Station (Express to Boston Landing after Wellesley Farms)" — was clipped after two lines,
@@ -22,6 +27,17 @@ All notable changes to tMinus are recorded here. The format follows
   already in progress.
 
 ### Fixed
+
+- Opening tMinus repeatedly reuses the foreground activity, avoiding duplicate screens in the Back stack.
+- Favorite stops and Station board now render in the Android widget picker. An Android test
+  checks all four preview layouts and their loading screens using the launcher’s view restrictions.
+- Refreshing widgets in optimized builds keeps each widget on its own layout.
+- A Red Line board filtered to Ashmont/Braintree includes trains to both terminals.
+- The trip picker includes subway destinations at stations also served by buses, such as Davis.
+- Changing the route in a train or accessibility alert clears the previous stop. Train alerts
+  preserve First train mode on rotation and flag missing weekdays or invalid time windows.
+- Weekday labels wrap without clipping. Cancelling a change of commute stops returns to the draft.
+- Android 13+ users can grant notification permission after saving their first enabled alert.
 
 - A commute with a lead time of roughly 10 minutes or more never alerted at all on a frequent route
   such as the Red Line. Trip selection always returned the soonest departure, so the gap to it never

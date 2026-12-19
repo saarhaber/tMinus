@@ -66,6 +66,12 @@ internal fun buildDepartures(
     destinationFilter: String? = null,
 ): List<WidgetStationBoardDeparture> {
     val stops = globalData.stops
+    // The route can label a single direction "Ashmont/Braintree" while individual trips
+    // show only one branch. Fall back to headsigns for old or ambiguous saved labels.
+    val direction = destinationFilter?.trim()?.takeIf { it.isNotEmpty() }?.let { label ->
+        val destinations = globalData.getRoute(routeFilter)?.directionDestinations.orEmpty()
+        destinations.indices.singleOrNull { destinations[it]?.trim().equals(label, ignoreCase = true) }
+    }
     val earliestPerTrip = LinkedHashMap<String, Pair<Schedule, EasternTimeInstant>>()
 
     for (schedule in scheduleResponse.schedules) {
@@ -74,8 +80,12 @@ internal fun buildDepartures(
         if (departure < now) continue
         val trip = scheduleResponse.trips[schedule.tripId] ?: continue
         if (routeFilter != null && trip.routeId != routeFilter) continue
-        val headsign = schedule.stopHeadsign?.takeIf { it.isNotBlank() } ?: trip.headsign
-        if (!matchesDestinationFilter(headsign, destinationFilter)) continue
+        if (direction != null) {
+            if (trip.directionId != direction) continue
+        } else if (!destinationFilter.isNullOrBlank()) {
+            val headsign = schedule.stopHeadsign?.takeIf { it.isNotBlank() } ?: trip.headsign
+            if (!matchesDestinationFilter(headsign, destinationFilter)) continue
+        }
 
         val existing = earliestPerTrip[schedule.tripId]
         if (existing == null || departure < existing.second) {

@@ -48,6 +48,7 @@ import com.saarlabs.tminus.ui.theme.readFontScale
 import com.saarlabs.tminus.MainActivity
 import com.saarlabs.tminus.R
 import com.saarlabs.tminus.android.util.colorFromHex
+import com.saarlabs.tminus.android.util.readableRouteText
 import com.saarlabs.tminus.android.util.formattedTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -652,7 +653,7 @@ private object StationBoardContent {
                     modifier = GlanceModifier.fillMaxWidth(),
                     style =
                         TextStyle(
-                            color = ColorProvider(routeColor),
+                            color = ColorProvider(readableRouteText(routeColor, rowBg, primary)),
                             fontSize = t.time,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Start,

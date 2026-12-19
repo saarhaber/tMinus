@@ -151,7 +151,9 @@ public fun CommuteEditorScreen(
                 toStopId = t.id
                 pickingStops = false
             },
-            onCancel = onCancel,
+            onCancel = {
+                if (fromStopId != null && toStopId != null) pickingStops = false else onCancel()
+            },
             modifier = modifier,
         )
         return

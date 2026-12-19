@@ -92,8 +92,9 @@ public class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,
                 ) {
-                    NotificationPermissionGate()
                     val rootNav = rememberNavController()
+                    val entry by rootNav.currentBackStackEntryAsState()
+                    NotificationPermissionGate(entry?.destination?.route)
                     NavHost(
                         navController = rootNav,
                         startDestination = ROUTE_MAIN_TABS,

@@ -41,13 +41,13 @@
     <string name="commute_target_time">Target commute time</string>
     <string name="commute_hour">Hour (0–23)</string>
     <string name="commute_minute">Minute</string>
-    <string name="time_picker_summary_24h">Times shown in 24-hour (saved in Settings)</string>
-    <string name="time_picker_summary_12h">Times shown in 12-hour with AM/PM (saved in Settings)</string>
+    <string name="time_picker_summary_24h">24-hour time</string>
+    <string name="time_picker_summary_12h">12-hour time (AM/PM)</string>
     <string name="time_picker_confirm">OK</string>
     <string name="time_picker_cancel">Cancel</string>
     <string name="commute_window_before">Window: minutes before target</string>
     <string name="commute_window_after">Window: minutes after target</string>
-    <string name="commute_lead_minutes">Notify me this many minutes before the train leaves my origin</string>
+    <string name="commute_lead_minutes">Alert before departure (min)</string>
     <string name="commute_notify_arrival">Also notify around scheduled arrival</string>
     <string name="commute_notify_arrival_help">Sends a second ping when your trip is scheduled to reach your destination (uses timetable times, not live predictions).</string>
     <string name="commute_enabled">Commute enabled</string>
@@ -117,7 +117,6 @@
     <string name="last_train_mode_last">Last train</string>
     <string name="last_train_mode_first">First train</string>
     <string name="last_train_stop_picked">Stop: %1$s</string>
-    <string name="last_train_notify_before">Notify this many minutes before departure</string>
     <string name="last_train_window_start_min">Last train: evening window starts</string>
     <string name="last_train_window_end_min">Last train: evening window ends</string>
     <string name="last_train_first_window_start">First train: morning window starts</string>
@@ -133,7 +132,8 @@
     <string name="access_name">Name</string>
     <string name="access_route">Route</string>
     <string name="access_stop_picked">Station: %1$s</string>
-    <string name="access_help">We fetch active alerts for the route and notify when the alert mentions your station (by name). Not every outage is tagged to a stop id—check mbta.com for full detail.</string>
+    <string name="alert_enabled">Alert enabled</string>
+    <string name="access_help">Get notified when the MBTA reports an elevator, escalator or station closure at your stop. Check mbta.com for details.</string>
 
     <string name="settings_title">Settings</string>
     <string name="settings_appearance_title">Appearance</string>
@@ -159,7 +159,7 @@
     <string name="settings_api_key_saved_snackbar">API key saved</string>
     <string name="settings_time_format_title">Time display</string>
     <string name="settings_time_format_body">Times in commutes, lists, and the widget. Tap Save to apply.</string>
-    <string name="settings_time_format_12h">12-hour (AM/PM)</string>
+    <string name="settings_time_format_12h">12-hour</string>
     <string name="settings_time_format_24h">24-hour</string>
     <string name="settings_time_format_saved_snackbar">Time format saved</string>
     <string name="settings_save_all">Save</string>
@@ -250,6 +250,8 @@
     <string name="mode_ferry">Ferry</string>
     <string name="mode_bus">Bus</string>
 
+    <string name="train_window_order">Choose an end time later than the start time.</string>
+    <string name="train_window_too_late">For overnight service, choose an end time no later than %1$s.</string>
     <string name="last_train_after_midnight">Window ends after midnight</string>
     <string name="last_train_after_midnight_help">The real last train usually leaves after midnight. Turn this on so the end time means early tomorrow morning.</string>
 

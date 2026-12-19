@@ -6,14 +6,17 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
+import com.saarlabs.tminus.ui.TminusEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -27,13 +30,16 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.saarlabs.tminus.R
 import com.saarlabs.tminus.model.WidgetAlertsConfig
@@ -51,7 +57,6 @@ public class AlertsWidgetConfigActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setResult(RESULT_CANCELED)
 
         val appWidgetId =
@@ -66,7 +71,9 @@ public class AlertsWidgetConfigActivity : ComponentActivity() {
         }
 
         setContent {
-            TminusTheme(darkTheme = rememberUserDarkTheme()) {
+            val darkTheme = rememberUserDarkTheme()
+            TminusEdgeToEdge(darkTheme)
+            TminusTheme(darkTheme = darkTheme) {
                 AlertsWidgetConfigScreen(
                     appWidgetId = appWidgetId,
                     configStore = configStore,
@@ -99,7 +106,7 @@ private fun AlertsWidgetConfigScreen(
     val saveErrorMessage = stringResource(R.string.widget_save_error)
     val coroutineScope = rememberCoroutineScope()
     // Default to every line selected.
-    val selectedIds = remember { mutableStateListOf<String>().apply { addAll(AlertsWidgetLines.ALL.map { it.id }) } }
+    var selectedIds by rememberSaveable { mutableStateOf(AlertsWidgetLines.ALL.map { it.id }) }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -108,7 +115,7 @@ private fun AlertsWidgetConfigScreen(
                 title = { Text(stringResource(R.string.widget_alerts_configure_title)) },
                 actions = {
                     IconButton(onClick = onCancel) {
-                        Icon(Icons.Filled.Close, contentDescription = null)
+                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.commute_cancel))
                     }
                 },
             )
@@ -119,6 +126,7 @@ private fun AlertsWidgetConfigScreen(
                 Modifier.padding(padding)
                     .fillMaxSize()
                     .padding(horizontal = 16.dp)
+                    .verticalScroll(rememberScrollState())
                     .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -132,14 +140,12 @@ private fun AlertsWidgetConfigScreen(
                 Row(
                     modifier =
                         Modifier.fillMaxWidth()
+                            .heightIn(min = 48.dp)
                             .toggleable(
                                 value = checked,
+                                role = Role.Checkbox,
                                 onValueChange = { isChecked ->
-                                    if (isChecked) {
-                                        if (line.id !in selectedIds) selectedIds.add(line.id)
-                                    } else {
-                                        selectedIds.remove(line.id)
-                                    }
+                                    selectedIds = if (isChecked) selectedIds + line.id else selectedIds - line.id
                                 },
                             )
                             .padding(vertical = 4.dp),

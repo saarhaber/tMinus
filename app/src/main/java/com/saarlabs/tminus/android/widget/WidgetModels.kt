@@ -341,7 +341,7 @@ private suspend fun loadAlerts(config: WidgetAlertsConfig?): AlertsUiState {
     return when (val result = graph.client.fetchAlertsForRoute(routeFilter)) {
         is ApiResult.Ok ->
             AlertsUiState(
-                alerts = result.data.distinctBy { it.id }.take(MAX_ALERT_ROWS),
+                alerts = alertsForWidget(result.data),
                 failed = false,
             )
         is ApiResult.Error -> AlertsUiState(emptyList(), failed = true)
@@ -352,3 +352,9 @@ private suspend fun loadAlerts(config: WidgetAlertsConfig?): AlertsUiState {
 private const val DEFAULT_FAVORITES = 3
 private const val MAX_FAVORITES = 10
 private const val MAX_ALERT_ROWS = 8
+
+/** Don't let parking notices push disruptions out of the limited widget list. */
+internal fun alertsForWidget(alerts: List<MbtaAlertSummary>): List<MbtaAlertSummary> =
+    alerts.distinctBy { it.id }
+        .sortedBy { it.effect == "NOTICE" }
+        .take(MAX_ALERT_ROWS)

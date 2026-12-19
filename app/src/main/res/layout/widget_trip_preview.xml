@@ -62,7 +62,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/widget_preview_trip_minutes_digit"
-                android:textColor="#DA291C"
+                android:textColor="@color/widget_preview_red"
                 android:textSize="40sp"
                 android:textStyle="bold" />
 
@@ -72,7 +72,7 @@
                 android:layout_marginStart="3dp"
                 android:layout_marginBottom="3dp"
                 android:text="@string/widget_min_unit"
-                android:textColor="@color/deemphasized"
+                android:textColor="@color/widget_on_surface_variant"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -88,7 +88,7 @@
                 android:layout_height="wrap_content"
                 android:maxLines="2"
                 android:text="@string/widget_preview_trip_from"
-                android:textColor="@color/key"
+                android:textColor="@color/widget_on_surface"
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
@@ -98,7 +98,7 @@
                 android:layout_marginTop="2dp"
                 android:maxLines="2"
                 android:text="@string/widget_preview_trip_to_arrow"
-                android:textColor="@color/deemphasized"
+                android:textColor="@color/widget_on_surface_variant"
                 android:textSize="15sp" />
         </LinearLayout>
     </LinearLayout>
@@ -115,6 +115,6 @@
         android:paddingRight="14dp"
         android:paddingBottom="7dp"
         android:text="@string/widget_preview_trip_times"
-        android:textColor="@color/key"
+        android:textColor="@color/widget_on_surface"
         android:textSize="12sp" />
 </LinearLayout>

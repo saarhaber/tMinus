@@ -9,3 +9,7 @@
 
 # Glance widget tap actions instantiate this by class name from a PendingIntent.
 -keep class com.saarlabs.tminus.android.widget.WidgetRefreshActionCallback { <init>(); }
+
+# Glance keys receiver registrations by the concrete widget class name. R8 otherwise merges
+# all four implementations, so updateAll() can send the Next trip layout to a Station board.
+-keep class com.saarlabs.tminus.android.widget.* extends androidx.glance.appwidget.GlanceAppWidget
