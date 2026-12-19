@@ -41,13 +41,13 @@
     <string name="commute_target_time">Target commute time</string>
     <string name="commute_hour">Hour (0–23)</string>
     <string name="commute_minute">Minute</string>
-    <string name="time_picker_summary_24h">Times shown in 24-hour (saved in Settings)</string>
-    <string name="time_picker_summary_12h">Times shown in 12-hour with AM/PM (saved in Settings)</string>
+    <string name="time_picker_summary_24h">24-hour time</string>
+    <string name="time_picker_summary_12h">12-hour time (AM/PM)</string>
     <string name="time_picker_confirm">OK</string>
     <string name="time_picker_cancel">Cancel</string>
     <string name="commute_window_before">Window: minutes before target</string>
     <string name="commute_window_after">Window: minutes after target</string>
-    <string name="commute_lead_minutes">Notify me this many minutes before the train leaves my origin</string>
+    <string name="commute_lead_minutes">Alert before departure (min)</string>
     <string name="commute_notify_arrival">Also notify around scheduled arrival</string>
     <string name="commute_notify_arrival_help">Sends a second ping when your trip is scheduled to reach your destination (uses timetable times, not live predictions).</string>
     <string name="commute_enabled">Commute enabled</string>
@@ -117,7 +117,6 @@
     <string name="last_train_mode_last">Last train</string>
     <string name="last_train_mode_first">First train</string>
     <string name="last_train_stop_picked">Stop: %1$s</string>
-    <string name="last_train_notify_before">Notify this many minutes before departure</string>
     <string name="last_train_window_start_min">Last train: evening window starts</string>
     <string name="last_train_window_end_min">Last train: evening window ends</string>
     <string name="last_train_first_window_start">First train: morning window starts</string>
@@ -160,7 +159,7 @@
     <string name="settings_api_key_saved_snackbar">API key saved</string>
     <string name="settings_time_format_title">Time display</string>
     <string name="settings_time_format_body">Times in commutes, lists, and the widget. Tap Save to apply.</string>
-    <string name="settings_time_format_12h">12-hour (AM/PM)</string>
+    <string name="settings_time_format_12h">12-hour</string>
     <string name="settings_time_format_24h">24-hour</string>
     <string name="settings_time_format_saved_snackbar">Time format saved</string>
     <string name="settings_save_all">Save</string>

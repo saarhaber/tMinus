@@ -228,7 +228,7 @@ public fun LastTrainEditorScreen(
         OutlinedTextField(
             value = notifyMin,
             onValueChange = { notifyMin = it.filter { c -> c.isDigit() } },
-            label = { Text(stringResource(R.string.last_train_notify_before)) },
+            label = { Text(stringResource(R.string.commute_lead_minutes)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.fillMaxWidth(),
         )
