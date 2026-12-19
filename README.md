@@ -11,11 +11,11 @@ There is no account and no onboarding. Everything works without an API key.
 
 ## What it looks like
 
-All screenshots below are from a real device running the current `main` build against live MBTA data.
+Screenshots show tMinus on Android. The widget picker uses sample trips. Placed widgets use MBTA data.
 
 ### Home answers "when is my next train" first
 
-Star any stop from any picker and it becomes a board on Home. Under the boards sit the three things
+Star a stop in any picker to add a board to Home. Countdown times refresh every minute while Home is visible and when you return. Under the boards sit the three things
 you can set up, then a tip card for first-run orientation.
 
 | Live boards | Boards keep going | Set-up & tip | Dark theme |
@@ -27,8 +27,19 @@ the clock time. Minutes are colour-coded so "leave now" reads at a glance.
 
 ### Home screen widgets
 
-Four Jetpack Glance widgets, all added from the system widget picker. Each one asks for its
-configuration as you drop it, and each recomputes its countdown locally between network refreshes.
+Long-press an empty area of your home screen, tap **Widgets**, then look for **tMinus**.
+All four previews work before setup. Pick a widget and follow the prompts to configure it.
+For **Favorite stops**, tap the star beside a stop in any stop picker first.
+
+| Favorite stops in the picker | Station board in the picker |
+| --- | --- |
+| <img src="screenshots/widget-picker-favorites.png" alt="Android widget picker showing Next trip, Favorite stops and Service alerts in dark mode" width="240" /> | <img src="screenshots/widget-picker-station.png" alt="Station board preview with sample Red and Green Line departures at Park Street" width="240" /> |
+
+**Station board** can filter by direction. At Park Street, choosing Red Line and
+**Ashmont/Braintree** shows both southbound branches. Each train keeps its own destination.
+**Service alerts** lists disruptions ahead of general notices.
+
+Here is how the widgets look once added.
 
 | | |
 | --- | --- |
@@ -108,9 +119,8 @@ notify. Last-train windows can run past midnight, which is when the last train u
 affecting that station (elevator/escalator/stop-closure effects) and notifies you. Matching uses the
 API's own stop filter, so it reflects exactly what the MBTA has published for that stop.
 
-**Widgets.** All four are Jetpack Glance and appear in the system widget picker. A widget tick never
-hits the network — countdowns are recomputed locally from cached timetables, so the number stays
-honest between refreshes.
+**Widgets.** All four use Jetpack Glance. Countdown widgets reuse cached schedules between
+timetable refreshes. Service alerts fetch current information from the MBTA.
 
 ## API keys (optional but recommended)
 
@@ -130,6 +140,13 @@ The app works without keys for light use. For higher rate limits, request a free
 ./gradlew :app:lintDebug     # Android Lint
 ./gradlew assembleRelease    # run this before pushing resource changes
 ```
+
+### Widget regression test
+
+With an Android 12 or newer emulator connected, run `./gradlew :app:connectedDebugAndroidTest`.
+The test reads the four registered widget providers and inflates their preview and loading layouts
+through Android’s `RemoteViews`. A plain `View` can inflate inside an activity and still fail in
+the launcher. Use a supported widget such as `ImageView` for decorative route bars.
 
 ## Build locally
 

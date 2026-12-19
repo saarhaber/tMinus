@@ -14,4 +14,8 @@
 
     <color name="widget_cr_glass_body">#E0121822</color>
     <color name="widget_cr_glass_strip">#F0101620</color>
+
+    <color name="widget_preview_red">#FFB4AB</color>
+    <color name="widget_preview_green">#78DCA1</color>
+    <color name="widget_preview_purple">#F2AEE2</color>
 </resources>

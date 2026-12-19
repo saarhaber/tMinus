@@ -193,6 +193,27 @@ class StationBoardUseCaseTest {
         assertEquals(emptyList<Any>(), board(response, now = Fixtures.at(9, 0)))
     }
 
+    @Test
+    fun `combined direction includes both branches but excludes the opposite direction`() {
+        val route = red.copy(directionDestinations = listOf("Ashmont/Braintree", "Alewife"))
+        val data = Fixtures.globalData(listOf(station, platform1), listOf(route))
+        val response = Fixtures.scheduleResponse(
+            schedules = (1..3).map { Fixtures.schedule("s$it", "t$it", "pktrm-1", 1, Fixtures.at(9, it)) },
+            trips = listOf(
+                Fixtures.trip("t1", "Red", "Ashmont"),
+                Fixtures.trip("t2", "Red", "Alewife").copy(directionId = 1),
+                Fixtures.trip("t3", "Red", "Braintree"),
+            ),
+        )
+        fun toward(label: String) = buildDepartures(
+            response, data, station.id, route.id, Fixtures.at(9, 0), 10, destinationFilter = label,
+        ).map { it.headsign }
+
+        assertEquals(listOf("Ashmont", "Braintree"), toward("Ashmont/Braintree"))
+        assertEquals(listOf("Alewife"), toward("Alewife"))
+        assertEquals(listOf("Braintree"), toward("Braintree"))
+    }
+
     private fun board(
         response: ScheduleResponse,
         now: EasternTimeInstant,

@@ -29,6 +29,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -260,123 +261,32 @@ public class MbtaV3Client(private val apiKey: String?) {
         allStops: Map<String, Stop>,
     ): ApiResult<List<Stop>> =
         withContext(Dispatchers.IO) {
-            val primaryResult =
-                try {
-                    val reachable = mutableSetOf<String>()
-                    // Also holds stops returned via `include=stop` on the sampled trips, which are
-                    // often missing from the cached catalogue (platform stops are loaded lazily).
-                    // One map for the whole pass: the previous code merged into a fresh
-                    // `allStops.toMutableMap()` per pattern, throwing the results away and copying
-                    // a ~9 000-entry map on every iteration.
-                    val discoveredStops = allStops.toMutableMap()
-                    paginateJsonApi(
-                        path = "route_patterns",
-                        pageLimit = 50,
-                        configure = {
-                            parameter("filter[stop]", fromStopId)
-                        },
-                    ) { doc ->
-                        for (el in doc.dataArrayElements()) {
-                            val patternObj = el.asJsonObjectOrNull() ?: continue
-                            val patternId = patternObj["id"]?.asJsonPrimitiveOrNull()?.content ?: continue
-                            val repTripId =
-                                patternObj.jsonApiRelationshipDataId("representative_trip")
-                            val tripId =
-                                resolveSampleTripId(patternId, repTripId) ?: continue
-
-                            val schedDoc =
-                                httpClient
-                                    .get("schedules") {
-                                        parameter("filter[trip]", tripId)
-                                        parameter("include", "stop")
-                                        parameter("page[limit]", "200")
-                                    }
-                                    .body<JsonObject>()
-
-                            mergeIncludedStops(schedDoc, discoveredStops)
-
-                            val schedData = schedDoc.get("data")?.asJsonArrayOrNull() ?: continue
-                            val orderedStopIds =
-                                schedData
-                                    .mapNotNull { it.asJsonObjectOrNull() }
-                                    .sortedBy {
-                                        it["attributes"]
-                                            ?.asJsonObjectOrNull()
-                                            ?.get("stop_sequence")
-                                            ?.asJsonPrimitiveOrNull()
-                                            ?.intOrNull ?: 0
-                                    }
-                                    .mapNotNull { sObj ->
-                                        sObj.jsonApiRelationshipDataId("stop")
-                                    }
-
-                            val fromIdx =
-                                orderedStopIds.indexOfFirst { sid ->
-                                    Stop.equalOrFamily(sid, fromStopId, discoveredStops)
-                                }
-                            if (fromIdx < 0) continue
-                            for (i in orderedStopIds.indices) {
-                                if (i == fromIdx) continue
-                                val sid = orderedStopIds[i]
-                                // A pattern can pass back through the origin; it is not a destination.
-                                if (Stop.equalOrFamily(sid, fromStopId, discoveredStops)) continue
-                                val raw = discoveredStops[sid] ?: continue
-                                val parent = raw.resolveParent(discoveredStops)
-                                reachable.add(parent.id)
-                            }
-                        }
-                    }
-
-                    ApiResult.Ok(
-                        reachable
-                            .mapNotNull { discoveredStops[it] }
-                            .filter { it.parentStationId == null }
-                            .sortedBy { it.name },
-                    )
-                } catch (e: Throwable) {
-                    ApiResult.Error(message = describeMbtaRequestFailure(e))
+            try {
+                val reachable = mutableSetOf<String>()
+                val discoveredStops = allStops.toMutableMap()
+                // Canonical subway trips have stop relationships but no schedule to sample.
+                // Request the stops on the pattern page instead of fetching each trip separately.
+                paginateJsonApi(
+                    path = "route_patterns",
+                    pageLimit = 50,
+                    configure = {
+                        parameter("filter[stop]", fromStopId)
+                        parameter("include", "representative_trip.stops")
+                    },
+                ) { doc ->
+                    mergeIncludedStops(doc, discoveredStops)
+                    reachable += representativeDestinations(doc, fromStopId, discoveredStops)
                 }
-
-            val primaryList =
-                when (primaryResult) {
-                    is ApiResult.Ok -> primaryResult.data
-                    is ApiResult.Error -> emptyList()
-                }
-            if (primaryList.isNotEmpty()) return@withContext primaryResult
-
-            val fallback = fetchReachableDestinationsViaSharedRoutes(fromStopId, allStops)
-            if (fallback.isNotEmpty()) {
-                return@withContext ApiResult.Ok(fallback)
-            }
-            when (primaryResult) {
-                is ApiResult.Error -> primaryResult
-                is ApiResult.Ok -> ApiResult.Ok(emptyList())
+                val choices = reachable.mapNotNull { allStops[it] }.sortedBy { it.name }
+                ApiResult.Ok(
+                    choices.ifEmpty { fetchReachableDestinationsViaSharedRoutes(fromStopId, allStops) },
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                ApiResult.Error(message = describeMbtaRequestFailure(e))
             }
         }
-
-    private suspend fun resolveSampleTripId(
-        patternId: String,
-        representativeTripId: String?,
-    ): String? {
-        if (representativeTripId != null && !representativeTripId.startsWith("canonical-")) {
-            return representativeTripId
-        }
-        val tripsDoc =
-            httpClient
-                .get("trips") {
-                    parameter("filter[route_pattern]", patternId)
-                    parameter("page[limit]", "5")
-                }
-                .body<JsonObject>()
-        return tripsDoc.get("data")
-            ?.asJsonArrayOrNull()
-            ?.firstOrNull()
-            ?.asJsonObjectOrNull()
-            ?.get("id")
-            ?.asJsonPrimitiveOrNull()
-            ?.content
-            ?.takeIf { !it.startsWith("canonical-") }
-    }
 
     /**
      * Every remaining departure at [stopIds] on the service day containing [now].
@@ -844,4 +754,27 @@ public class MbtaV3Client(private val apiKey: String?) {
             else -> "Could not load MBTA data. Try again."
         }
     }
+}
+
+/** Keep both directions, but only for trips that actually serve the origin or its platforms. */
+internal fun representativeDestinations(
+    doc: JsonObject,
+    originId: String,
+    stops: Map<String, Stop>,
+): Set<String> {
+    val origin = stops[originId]?.resolveParent(stops)?.id ?: originId
+    val destinations = mutableSetOf<String>()
+    for (element in doc.includedArrayElements()) {
+        val trip = element.asJsonObjectOrNull() ?: continue
+        if (trip["type"].asJsonPrimitiveOrNull()?.content != "trip") continue
+        val relationships = trip["relationships"].asJsonObjectOrNull() ?: continue
+        val links = relationships["stops"].asJsonObjectOrNull()?.get("data").asJsonArrayOrNull() ?: continue
+        val parents = links.mapNotNull { link ->
+            val id = link.asJsonObjectOrNull()?.get("id").asJsonPrimitiveOrNull()?.content
+            stops[id]?.resolveParent(stops)?.id
+        }
+        if (origin in parents) destinations.addAll(parents)
+    }
+    destinations.remove(origin)
+    return destinations
 }

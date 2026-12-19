@@ -61,7 +61,8 @@
             android:paddingRight="8dp"
             android:paddingBottom="6dp">
 
-            <View
+            <ImageView
+                android:importantForAccessibility="no"
                 android:layout_width="4dp"
                 android:layout_height="30dp"
                 android:background="@drawable/widget_preview_accent_bar_red" />
@@ -103,7 +104,7 @@
                     android:layout_height="wrap_content"
                     android:maxLines="1"
                     android:text="@string/widget_preview_fav_row1_min"
-                    android:textColor="#DA291C"
+                    android:textColor="@color/widget_preview_red"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -130,7 +131,8 @@
             android:paddingRight="8dp"
             android:paddingBottom="6dp">
 
-            <View
+            <ImageView
+                android:importantForAccessibility="no"
                 android:layout_width="4dp"
                 android:layout_height="30dp"
                 android:background="@drawable/widget_preview_accent_bar_cr" />
@@ -172,7 +174,7 @@
                     android:layout_height="wrap_content"
                     android:maxLines="1"
                     android:text="@string/widget_preview_fav_row2_min"
-                    android:textColor="#80276D"
+                    android:textColor="@color/widget_preview_purple"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 

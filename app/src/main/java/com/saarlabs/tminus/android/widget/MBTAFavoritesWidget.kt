@@ -38,6 +38,7 @@ import androidx.glance.unit.ColorProvider
 import com.saarlabs.tminus.MainActivity
 import com.saarlabs.tminus.R
 import com.saarlabs.tminus.android.util.colorFromHex
+import com.saarlabs.tminus.android.util.readableRouteText
 import com.saarlabs.tminus.android.util.formattedTime
 import com.saarlabs.tminus.model.WidgetStationBoardDeparture
 import com.saarlabs.tminus.model.response.ApiResult
@@ -172,6 +173,7 @@ private object FavoritesContent {
     private fun FavoriteRow(context: Context, row: FavoriteDepartureRow, use24Hour: Boolean) {
         val primary = color(context, R.color.widget_on_surface)
         val secondary = color(context, R.color.widget_on_surface_variant)
+        val rowBg = color(context, R.color.widget_row_bg)
         val departure = row.departure
         val accent =
             departure?.let { runCatching { colorFromHex(it.route.color) }.getOrNull() }
@@ -179,7 +181,7 @@ private object FavoritesContent {
         Row(
             modifier =
                 GlanceModifier.fillMaxWidth()
-                    .background(color(context, R.color.widget_row_bg))
+                    .background(rowBg)
                     .cornerRadius(14.dp)
                     .padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -222,7 +224,7 @@ private object FavoritesContent {
                         text = minutesText,
                         style =
                             TextStyle(
-                                color = ColorProvider(accent),
+                                color = ColorProvider(readableRouteText(accent, rowBg, primary)),
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.End,

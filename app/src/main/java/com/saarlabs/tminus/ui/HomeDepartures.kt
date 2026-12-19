@@ -33,14 +33,20 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.saarlabs.tminus.AppGraph
 import com.saarlabs.tminus.FavoriteStopsStore
 import com.saarlabs.tminus.R
 import com.saarlabs.tminus.android.util.colorFromHex
+import com.saarlabs.tminus.android.util.readableRouteText
 import com.saarlabs.tminus.model.WidgetStationBoardDeparture
 import com.saarlabs.tminus.model.response.ApiResult
 import com.saarlabs.tminus.util.EasternTimeInstant
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 
 /** One favourite station and the next few departures from it. */
@@ -70,16 +76,21 @@ internal sealed interface HomeBoardsState {
 internal fun rememberHomeBoards(limitPerStation: Int = 3): HomeBoardsState {
     val context = LocalContext.current
     val app = remember(context) { context.applicationContext }
-    val favouriteIds = remember(app) { FavoriteStopsStore(app).getIds() }
-
-    val state by
-        produceState<HomeBoardsState>(HomeBoardsState.Loading, favouriteIds) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val state by produceState<HomeBoardsState>(HomeBoardsState.Loading, app, lifecycle, limitPerStation) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            val favouriteIds = FavoriteStopsStore(app).getIds()
             if (favouriteIds.isEmpty()) {
                 value = HomeBoardsState.NoFavourites
-                return@produceState
+                return@repeatOnLifecycle
             }
-            value = withContext(Dispatchers.IO) { loadBoards(app, favouriteIds, limitPerStation) }
+            // Re-filter the cached timetable immediately on return and once a minute while visible.
+            while (isActive) {
+                value = withContext(Dispatchers.IO) { loadBoards(app, favouriteIds, limitPerStation) }
+                delay(60_000L)
+            }
         }
+    }
     return state
 }
 
@@ -235,7 +246,9 @@ private fun DepartureRow(departure: WidgetStationBoardDeparture, use24Hour: Bool
             Text(
                 text = minutesText,
                 style = MaterialTheme.typography.titleSmall,
-                color = routeColor,
+                color = readableRouteText(
+                    routeColor, MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.colorScheme.onSurface,
+                ),
                 maxLines = 1,
             )
             Text(

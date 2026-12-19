@@ -66,6 +66,10 @@ public fun AccessibilityEditorScreen(
     var stopId by rememberSaveable { mutableStateOf(initial?.stopId) }
     var enabled by rememberSaveable { mutableStateOf(initial?.enabled ?: true) }
     var showStopDialog by rememberSaveable { mutableStateOf(false) }
+    fun selectRoute(id: String) {
+        if (routeId != id) stopId = null
+        routeId = id
+    }
     val routeScopedStops = rememberStopsForRoute(routeId)
     var globalData by remember { mutableStateOf<GlobalData?>(null) }
     var routeMenuExpanded by remember { mutableStateOf(false) }
@@ -145,7 +149,7 @@ public fun AccessibilityEditorScreen(
                         DropdownMenuItem(
                             text = { Text("${r.label} (${r.id})") },
                             onClick = {
-                                routeId = r.id
+                                selectRoute(r.id)
                                 routeMenuExpanded = false
                             },
                         )
@@ -162,7 +166,7 @@ public fun AccessibilityEditorScreen(
         } else {
             OutlinedTextField(
                 value = routeId,
-                onValueChange = { routeId = it },
+                onValueChange = ::selectRoute,
                 label = { Text(stringResource(R.string.access_route)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
@@ -190,7 +194,7 @@ public fun AccessibilityEditorScreen(
                     .padding(vertical = 4.dp),
         ) {
             Text(
-                stringResource(R.string.commute_enabled),
+                stringResource(R.string.alert_enabled),
                 modifier = Modifier.weight(1f).padding(end = 8.dp),
             )
             Switch(checked = enabled, onCheckedChange = null)

@@ -28,6 +28,7 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.saarlabs.tminus.R
 import com.saarlabs.tminus.android.util.formattedTime
+import com.saarlabs.tminus.android.util.readableRouteText
 import com.saarlabs.tminus.model.WidgetTripData
 import kotlin.math.min
 import kotlin.math.sqrt
@@ -244,6 +245,13 @@ internal object TripWidgetRapidTransitLayouts {
         }
     }
 
+    private fun countdownColor(context: Context, routeColor: Color): Color =
+        readableRouteText(
+            routeColor,
+            Color(context.getColor(R.color.widget_surface)),
+            Color(context.getColor(R.color.widget_on_surface)),
+        )
+
     /**
      * Countdown and unit as one block, sitting on a shared bottom edge. The unit used to live on
      * the body's next text line, which left "min" stranded under the stop names as the widget grew.
@@ -266,7 +274,7 @@ internal object TripWidgetRapidTransitLayouts {
                     },
                 style =
                     TextStyle(
-                        color = ColorProvider(routeColor),
+                        color = ColorProvider(countdownColor(context, routeColor)),
                         fontSize = if (minutes <= 0) m.nowLabel else m.minutes,
                         fontWeight = FontWeight.Bold,
                     ),
@@ -652,7 +660,7 @@ internal object TripWidgetRapidTransitLayouts {
                         },
                     style =
                         TextStyle(
-                            color = ColorProvider(routeColor),
+                            color = ColorProvider(countdownColor(context, routeColor)),
                             fontSize = m.minutes,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.End,

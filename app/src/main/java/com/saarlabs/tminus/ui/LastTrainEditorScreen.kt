@@ -70,7 +70,7 @@ public fun LastTrainEditorScreen(
     var name by rememberSaveable { mutableStateOf(initial?.name ?: "") }
     var routeId by rememberSaveable { mutableStateOf(initial?.routeId ?: "Orange") }
     var directionId by rememberSaveable { mutableStateOf(initial?.directionId ?: 0) }
-    var mode by remember { mutableStateOf(initial?.mode ?: LastTrainMode.LAST) }
+    var mode by rememberSaveable { mutableStateOf(initial?.mode ?: LastTrainMode.LAST) }
     // Stop id, not a Stop: Stop is not Parcelable, so this is what survives a rotation.
     var stopId by rememberSaveable { mutableStateOf(initial?.stopId) }
     var notifyMin by rememberSaveable { mutableStateOf((initial?.notifyMinutesBefore ?: 45).toString()) }
@@ -84,6 +84,10 @@ public fun LastTrainEditorScreen(
     }
     var enabled by rememberSaveable { mutableStateOf(initial?.enabled ?: true) }
     var showStopDialog by rememberSaveable { mutableStateOf(false) }
+    fun selectRoute(id: String) {
+        if (routeId != id) stopId = null
+        routeId = id
+    }
     val routeScopedStops = rememberStopsForRoute(routeId)
     var globalData by remember { mutableStateOf<GlobalData?>(null) }
     var routeMenuExpanded by remember { mutableStateOf(false) }
@@ -163,7 +167,7 @@ public fun LastTrainEditorScreen(
                         DropdownMenuItem(
                             text = { Text("${r.label} (${r.id})") },
                             onClick = {
-                                routeId = r.id
+                                selectRoute(r.id)
                                 routeMenuExpanded = false
                             },
                         )
@@ -180,7 +184,7 @@ public fun LastTrainEditorScreen(
         } else {
             OutlinedTextField(
                 value = routeId,
-                onValueChange = { routeId = it },
+                onValueChange = ::selectRoute,
                 label = { Text(stringResource(R.string.last_train_route)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
@@ -296,6 +300,21 @@ public fun LastTrainEditorScreen(
             }
         }
 
+        val windowError = when {
+            mode == LastTrainMode.LAST && winEnd > SERVICE_DAY_MAX_MINUTES ->
+                stringResource(
+                    R.string.train_window_too_late,
+                    formatMinutesFromMidnight(SERVICE_DAY_MAX_MINUTES % MINUTES_PER_DAY, use24Hour),
+                )
+            mode == LastTrainMode.LAST && winEnd <= winStart ||
+                mode == LastTrainMode.FIRST && firstEnd <= firstStart ->
+                stringResource(R.string.train_window_order)
+            else -> null
+        }
+        if (windowError != null) {
+            Text(windowError, color = MaterialTheme.colorScheme.error)
+        }
+
         Text(stringResource(R.string.commute_days), style = MaterialTheme.typography.titleSmall)
         WeekdayChipRow(
             selectedDays = days,
@@ -304,6 +323,9 @@ public fun LastTrainEditorScreen(
             },
         )
 
+        if (days.isEmpty()) {
+            Text(stringResource(R.string.commute_validation_need_day), color = MaterialTheme.colorScheme.error)
+        }
         Row(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
@@ -318,7 +340,7 @@ public fun LastTrainEditorScreen(
                     .padding(vertical = 4.dp),
         ) {
             Text(
-                stringResource(R.string.commute_enabled),
+                stringResource(R.string.alert_enabled),
                 modifier = Modifier.weight(1f).padding(end = 8.dp),
             )
             Switch(checked = enabled, onCheckedChange = null)
@@ -328,14 +350,6 @@ public fun LastTrainEditorScreen(
         Button(
             onClick = {
                 val s = stop ?: return@Button
-                val ws = winStart.coerceIn(0, MINUTES_PER_DAY - 1)
-                // Not clamped to one day: service-day minutes above 1440 express after-midnight
-                // service, which is exactly what a "last train" window needs.
-                var we = winEnd.coerceIn(0, SERVICE_DAY_MAX_MINUTES)
-                if (we <= ws) we = (ws + 1).coerceAtMost(24 * 60 - 1)
-                val fs = firstStart.coerceIn(0, MINUTES_PER_DAY - 1)
-                var fe = firstEnd.coerceIn(0, MINUTES_PER_DAY - 1)
-                if (fe <= fs) fe = (fs + 1).coerceAtMost(24 * 60 - 1)
                 val profile =
                     LastTrainProfile(
                         id = initial?.id ?: java.util.UUID.randomUUID().toString(),
@@ -347,16 +361,17 @@ public fun LastTrainEditorScreen(
                         mode = mode,
                         daysOfWeek = days.sorted(),
                         notifyMinutesBefore = notifyMin.toIntOrNull()?.coerceIn(5, 180) ?: 45,
-                        windowStartMinutes = ws,
-                        windowEndMinutes = we,
-                        firstWindowStartMinutes = fs,
-                        firstWindowEndMinutes = fe,
+                        windowStartMinutes = winStart,
+                        windowEndMinutes = winEnd,
+                        firstWindowStartMinutes = firstStart,
+                        firstWindowEndMinutes = firstEnd,
                         enabled = enabled,
                     )
                 onSave(profile)
             },
             enabled =
-                name.isNotBlank() &&
+                days.isNotEmpty() && windowError == null &&
+                    name.isNotBlank() &&
                     stop != null &&
                     routeId.isNotBlank() &&
                     (routeList.isEmpty() || selectedRoute != null),

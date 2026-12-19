@@ -1,5 +1,6 @@
 package com.saarlabs.tminus.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -110,21 +111,22 @@ public fun StopPairPicker(
             else -> null
         }
 
+    val goBack: () -> Unit = {
+        when {
+            toStopId != null -> toStopId = null
+            fromStopId != null -> fromStopId = null
+            else -> onCancel()
+        }
+    }
+    BackHandler(onBack = goBack)
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.stop_pair_picker_title)) },
                 navigationIcon = {
-                    IconButton(
-                        onClick = {
-                            when {
-                                toStopId != null -> toStopId = null
-                                fromStopId != null -> fromStopId = null
-                                else -> onCancel()
-                            }
-                        },
-                    ) {
+                    IconButton(onClick = goBack) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.commute_back),
